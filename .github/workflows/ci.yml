@@ -32,9 +32,12 @@ jobs:
     name: Public hygiene
     runs-on: ubuntu-latest
     steps:
+      # On PRs, scan the PR's own commits, not GitHub's synthetic test-merge
+      # commit (which is authored by whoever opened the PR and never lands).
       - uses: actions/checkout@v4
         with:
           fetch-depth: 0
+          ref: ${{ github.event.pull_request.head.sha || github.sha }}
       - name: Set up Python
         uses: actions/setup-python@v5
         with:

@@ -166,7 +166,7 @@ class ContractTests(unittest.TestCase):
             "~/code/worldview",
             "epoch 1733616000",
             "SKU-1234 restock",
-            "tailnet docs at tailscale.com",
+            "see tailscale.com for setup",
             "999.1.1.1 is not an address",
         ]
         for candidate in allowed_values:
