@@ -1,0 +1,231 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://worldview.local/schemas/worldview-v0.1.schema.json",
+  "title": "Worldview Projection Envelope v0.1",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "epoch",
+    "revision",
+    "layout_version",
+    "observed_at",
+    "spaces",
+    "entities",
+    "conduits",
+    "pulses",
+    "coverage"
+  ],
+  "properties": {
+    "schema_version": { "const": "worldview/v0.1" },
+    "epoch": { "type": "string", "minLength": 1, "maxLength": 128 },
+    "revision": { "type": "integer", "minimum": 0 },
+    "layout_version": { "type": "string", "minLength": 1, "maxLength": 64 },
+    "observed_at": { "type": "string", "minLength": 1, "maxLength": 64 },
+    "spaces": {
+      "type": "array",
+      "items": { "$ref": "#/$defs/space" }
+    },
+    "entities": {
+      "type": "array",
+      "items": { "$ref": "#/$defs/entity" }
+    },
+    "conduits": {
+      "type": "array",
+      "items": { "$ref": "#/$defs/conduit" }
+    },
+    "pulses": {
+      "type": "array",
+      "items": { "$ref": "#/$defs/pulse" }
+    },
+    "coverage": {
+      "type": "array",
+      "items": { "$ref": "#/$defs/source_coverage" }
+    },
+    "conflicts": {
+      "type": "array",
+      "items": { "$ref": "#/$defs/conflict" }
+    },
+    "tombstones": {
+      "type": "array",
+      "items": { "$ref": "#/$defs/tombstone" }
+    },
+    "truncated": { "type": "boolean" }
+  },
+  "$defs": {
+    "provenance": {
+      "type": "string",
+      "enum": ["observed", "derived", "configured", "unknown"]
+    },
+    "resolution": {
+      "type": "string",
+      "enum": ["resolved", "unresolved", "unknown"]
+    },
+    "evidence_handle": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["source", "locator", "observed_at"],
+      "properties": {
+        "source": { "type": "string", "minLength": 1, "maxLength": 64 },
+        "locator": { "type": "string", "minLength": 1, "maxLength": 256 },
+        "observed_at": { "type": "string", "minLength": 1, "maxLength": 64 },
+        "source_time": { "type": ["string", "null"], "maxLength": 64 },
+        "content_sha256": { "type": ["string", "null"], "pattern": "^[0-9a-f]{64}$" }
+      }
+    },
+    "datum": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["sector", "x", "y", "z", "layout_version"],
+      "properties": {
+        "sector": { "type": "string", "minLength": 1, "maxLength": 64 },
+        "x": { "type": "number" },
+        "y": { "type": "number" },
+        "z": { "type": "number" },
+        "layout_version": { "type": "string", "minLength": 1, "maxLength": 64 }
+      }
+    },
+    "safe_attrs": {
+      "type": "object",
+      "additionalProperties": {
+        "type": ["string", "number", "boolean", "null", "array"],
+        "maxLength": 256,
+        "maxItems": 32
+      }
+    },
+    "space": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["id", "adapter", "kind", "native_id", "label", "provenance", "evidence"],
+      "properties": {
+        "id": { "type": "string", "minLength": 3, "maxLength": 200 },
+        "adapter": { "type": "string", "minLength": 1, "maxLength": 64 },
+        "kind": { "type": "string", "minLength": 1, "maxLength": 64 },
+        "native_id": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "label": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "version": { "type": ["string", "null"], "maxLength": 64 },
+        "status": { "type": "string", "maxLength": 64 },
+        "provenance": { "$ref": "#/$defs/provenance" },
+        "parent_space_id": { "type": ["string", "null"], "maxLength": 200 },
+        "datum": { "oneOf": [{ "$ref": "#/$defs/datum" }, { "type": "null" }] },
+        "attrs": { "$ref": "#/$defs/safe_attrs" },
+        "evidence": {
+          "type": "array",
+          "minItems": 1,
+          "items": { "$ref": "#/$defs/evidence_handle" }
+        }
+      }
+    },
+    "entity": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["id", "adapter", "kind", "native_id", "label", "provenance", "evidence"],
+      "properties": {
+        "id": { "type": "string", "minLength": 3, "maxLength": 200 },
+        "adapter": { "type": "string", "minLength": 1, "maxLength": 64 },
+        "kind": { "type": "string", "minLength": 1, "maxLength": 64 },
+        "native_id": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "label": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "version": { "type": ["string", "null"], "maxLength": 64 },
+        "status": { "type": "string", "maxLength": 64 },
+        "provenance": { "$ref": "#/$defs/provenance" },
+        "space_id": { "type": ["string", "null"], "maxLength": 200 },
+        "datum": { "oneOf": [{ "$ref": "#/$defs/datum" }, { "type": "null" }] },
+        "attrs": { "$ref": "#/$defs/safe_attrs" },
+        "evidence": {
+          "type": "array",
+          "minItems": 1,
+          "items": { "$ref": "#/$defs/evidence_handle" }
+        }
+      }
+    },
+    "conduit": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["id", "adapter", "relation", "lens", "source_id", "target_id", "provenance", "resolution", "evidence"],
+      "properties": {
+        "id": { "type": "string", "minLength": 3, "maxLength": 256 },
+        "adapter": { "type": "string", "minLength": 1, "maxLength": 64 },
+        "relation": { "type": "string", "minLength": 1, "maxLength": 64 },
+        "lens": { "type": "string", "enum": ["containment", "dependency", "execution", "governance", "memory"] },
+        "source_id": { "type": "string", "minLength": 1, "maxLength": 200 },
+        "target_id": { "type": "string", "minLength": 1, "maxLength": 200 },
+        "provenance": { "$ref": "#/$defs/provenance" },
+        "resolution": { "$ref": "#/$defs/resolution" },
+        "attrs": { "$ref": "#/$defs/safe_attrs" },
+        "evidence": {
+          "type": "array",
+          "minItems": 1,
+          "items": { "$ref": "#/$defs/evidence_handle" }
+        }
+      }
+    },
+    "pulse": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["id", "adapter", "band", "subject_id", "kind", "observed_at", "provenance", "evidence"],
+      "properties": {
+        "id": { "type": "string", "minLength": 3, "maxLength": 256 },
+        "adapter": { "type": "string", "minLength": 1, "maxLength": 64 },
+        "band": { "type": "string", "enum": ["receipt", "sample"] },
+        "subject_id": { "type": "string", "minLength": 1, "maxLength": 200 },
+        "kind": { "type": "string", "minLength": 1, "maxLength": 64 },
+        "status": { "type": "string", "maxLength": 64 },
+        "observed_at": { "type": "string", "minLength": 1, "maxLength": 64 },
+        "source_time": { "type": ["string", "null"], "maxLength": 64 },
+        "provenance": { "$ref": "#/$defs/provenance" },
+        "metrics": { "$ref": "#/$defs/safe_attrs" },
+        "evidence": {
+          "type": "array",
+          "minItems": 1,
+          "items": { "$ref": "#/$defs/evidence_handle" }
+        }
+      }
+    },
+    "source_coverage": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["source", "status", "observed_at", "record_count", "error_count"],
+      "properties": {
+        "source": { "type": "string", "minLength": 1, "maxLength": 64 },
+        "status": { "type": "string", "enum": ["ok", "degraded", "unavailable", "stale"] },
+        "observed_at": { "type": "string", "minLength": 1, "maxLength": 64 },
+        "oldest_retained_at": { "type": ["string", "null"], "maxLength": 64 },
+        "watermark": { "type": ["string", "null"], "maxLength": 128 },
+        "record_count": { "type": ["integer", "null"], "minimum": 0 },
+        "error_count": { "type": "integer", "minimum": 0 },
+        "unavailable_metrics": {
+          "type": "array",
+          "items": { "type": "string", "maxLength": 64 }
+        },
+        "gaps": {
+          "type": "array",
+          "items": { "type": "string", "maxLength": 160 }
+        },
+        "note": { "type": ["string", "null"], "maxLength": 256 }
+      }
+    },
+    "conflict": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["subject_id", "field", "values", "observed_at"],
+      "properties": {
+        "subject_id": { "type": "string", "minLength": 1, "maxLength": 200 },
+        "field": { "type": "string", "minLength": 1, "maxLength": 64 },
+        "values": { "type": "array", "maxItems": 8 },
+        "observed_at": { "type": "string", "minLength": 1, "maxLength": 64 }
+      }
+    },
+    "tombstone": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["id", "adapter", "withdrawn_at", "reason"],
+      "properties": {
+        "id": { "type": "string", "minLength": 1, "maxLength": 200 },
+        "adapter": { "type": "string", "minLength": 1, "maxLength": 64 },
+        "withdrawn_at": { "type": "string", "minLength": 1, "maxLength": 64 },
+        "reason": { "type": "string", "minLength": 1, "maxLength": 128 }
+      }
+    }
+  }
+}

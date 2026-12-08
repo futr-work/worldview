@@ -1,0 +1,55 @@
+[build-system]
+requires = ["setuptools>=68.0"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "futr-worldview"
+version = "0.1.0"
+description = "Read-only 3D & 2D spatial operational atlas to map any dev stack, homelab, server fleet, or AI agent ecosystem — zero dependencies, with first-class Factory Pods support."
+readme = "README.md"
+license = { file = "LICENSE" }
+requires-python = ">=3.11"
+authors = [{ name = "Futr Work", email = "noreply@futr.work" }]
+keywords = [
+  "ai-agents",
+  "factory-pods",
+  "spatial-ui",
+  "3d-visualization",
+  "observability",
+  "developer-tools",
+  "operational-atlas",
+]
+classifiers = [
+  "Development Status :: 3 - Alpha",
+  "Intended Audience :: Developers",
+  "License :: OSI Approved :: MIT License",
+  "Operating System :: OS Independent",
+  "Programming Language :: Python :: 3",
+  "Programming Language :: Python :: 3.11",
+  "Programming Language :: Python :: 3.12",
+  "Programming Language :: Python :: 3.13",
+  "Topic :: Software Development :: Monitoring",
+]
+dependencies = []
+
+[project.urls]
+Homepage = "https://futr.work"
+Repository = "https://github.com/futr-work/worldview"
+Issues = "https://github.com/futr-work/worldview/issues"
+"Factory Pods" = "https://github.com/futr-work/factory-pods"
+
+[project.scripts]
+worldview = "worldview.__main__:main"
+
+[tool.setuptools.packages.find]
+include = ["worldview*"]
+
+[tool.setuptools.package-data]
+worldview = []
+
+[tool.pytest.ini_options]
+pythonpath = ["."]
+
+[tool.ruff]
+target-version = "py311"
+line-length = 140

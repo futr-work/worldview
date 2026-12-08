@@ -1,0 +1,131 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Worldview — Futr Work Spatial Operational Atlas</title>
+  <link rel="stylesheet" href="/assets/styles.css">
+</head>
+<body>
+  <div id="auth-overlay" class="auth-overlay hidden" role="dialog" aria-modal="true" aria-labelledby="auth-title">
+    <form id="auth-form" class="auth-card">
+      <div class="eyebrow">LOCAL READ-ONLY BRIDGE</div>
+      <h1 id="auth-title">Unlock Worldview Atlas</h1>
+      <p class="auth-desc">
+        Paste the per-launch session token printed by <code>python3 -m worldview serve</code>.
+        Credentials are exchanged for an HttpOnly cookie and never stored in the URL or browser storage.
+      </p>
+      <label class="field-label" for="token-input">Session token</label>
+      <input id="token-input" type="password" autocomplete="off" spellcheck="false" required placeholder="Paste session token...">
+      <div id="auth-error" class="auth-error hidden"></div>
+      <button type="submit" class="btn-primary">Connect to local atlas</button>
+    </form>
+  </div>
+
+  <div id="scan-modal" class="auth-overlay hidden" role="dialog" aria-modal="true" aria-labelledby="scan-title">
+    <div class="auth-card scan-card">
+      <div class="scan-head">
+        <div>
+          <div class="eyebrow">FULL SYSTEM MAPPING</div>
+          <h2 id="scan-title" class="scan-title">Full System Scan &amp; Agent Prompt</h2>
+        </div>
+        <button id="scan-close-btn" type="button" class="btn-ghost">Close</button>
+      </div>
+      <p class="auth-desc">
+        Worldview scans local and Futr Work operational sources (workspaces, servers, Factory Pods, hub sessions, runs, memory sidecar, governance gates, ops catalog, memory planes, and local daemons).
+        Click <strong>Run Live Local Rescan</strong> to refresh now (or re-project <code>--demo</code>), or copy this governed prompt into any agent to extract deeper cross-host/cloud/repo relationships into <code>~/.local/state/worldview/system-scan.json</code>.
+      </p>
+      <div class="scan-actions">
+        <button id="scan-rescan-btn" type="button" class="btn-primary">Run Live Local Rescan</button>
+        <button id="scan-copy-btn" type="button" class="btn-ghost">Copy Full System Scan Prompt</button>
+        <span id="scan-status" class="pill pill-muted hidden"></span>
+      </div>
+      <textarea id="scan-prompt-text" class="scan-textarea" readonly spellcheck="false" aria-label="Full System Scan prompt"></textarea>
+    </div>
+  </div>
+
+  <header class="topbar">
+    <div class="brand">
+      <span class="brand-dot" aria-hidden="true"></span>
+      <span class="brand-title">WORLDVIEW</span>
+      <span class="brand-sub">Unified Spatial Atlas</span>
+      <span id="rev-badge" class="pill pill-muted">rev —</span>
+      <span id="sse-badge" class="pill pill-muted">disconnected</span>
+    </div>
+
+    <div class="controls">
+      <div class="search-wrap">
+        <input id="search-input" type="search" placeholder="Jump to ID, workspace, run... (/)" aria-label="Search atlas" autocomplete="off">
+        <div id="search-results" class="search-results hidden" role="listbox"></div>
+      </div>
+
+      <div class="lens-group" role="group" aria-label="View mode">
+        <button id="mode-2d" class="lens-btn" data-mode="2d" title="Top-down 2D schematic (V)">2D</button>
+        <button id="mode-floor" class="lens-btn active" data-mode="floor" title="3D Data Center architectural floor (V)">Floor</button>
+        <button id="mode-cosmos" class="lens-btn" data-mode="cosmos" title="3D Universe volumetric free-fly (V)">Cosmos</button>
+      </div>
+
+      <div class="lens-group" role="group" aria-label="Connection visibility">
+        <button class="lens-btn active" data-links="all" title="Show all connections (L)">Links: All</button>
+        <button class="lens-btn" data-links="focus" title="Show connections only for selected node (L)">Focus</button>
+        <button class="lens-btn" data-links="off" title="Hide all connections (L)">Off</button>
+      </div>
+
+      <div class="lens-group" role="group" aria-label="Relationship lens">
+        <button class="lens-btn active" data-lens="all">All</button>
+        <button class="lens-btn" data-lens="pods">Pods</button>
+        <button class="lens-btn" data-lens="containment">Containment</button>
+        <button class="lens-btn" data-lens="dependency">Fleet</button>
+        <button class="lens-btn" data-lens="execution">Execution</button>
+        <button class="lens-btn" data-lens="failures">Failures</button>
+      </div>
+
+      <label class="rev-select-wrap">
+        <span>Rev</span>
+        <select id="revision-select" aria-label="Replay revision"></select>
+      </label>
+
+      <button id="scan-btn" class="btn-accent" title="Run Full System Scan or copy onboarding &amp; classification prompt">Full System Scan</button>
+      <button id="key-btn" class="btn-ghost" title="Toggle visual Key &amp; Legend (K)">Key</button>
+      <button id="fit-btn" class="btn-ghost" title="Fit entire atlas (F)">Fit</button>
+    </div>
+  </header>
+
+  <section id="coverage-bar" class="coverage-bar" aria-label="Source coverage"></section>
+
+  <main class="workspace-grid">
+    <section class="canvas-pane" aria-label="Spatial 2D and 3D operational atlas">
+      <canvas id="atlas-canvas" tabindex="0" aria-label="Worldview spatial operational atlas canvas"></canvas>
+      <div id="canvas-hud" class="canvas-hud">
+        <span id="hud-counts">Loading...</span>
+        <span id="hud-keys" class="hud-keys">Drag look · WASD fly · Space/C up/down · Shift boost · Scroll thrust · V: 2D/Floor/Cosmos · L: Links · K: Key · Esc: deselect · F: reset</span>
+      </div>
+      <aside id="legend-panel" class="legend-panel hidden" aria-label="Atlas Key and Legend"></aside>
+      <div id="hover-tip" class="hover-tip hidden"></div>
+    </section>
+
+    <aside class="inspector-pane" aria-label="Evidence inspector">
+      <div class="inspector-tabs">
+        <button id="tab-inspect" class="tab-btn active">Inspector</button>
+        <button id="tab-failures" class="tab-btn">Failed Runs <span id="fail-count-badge" class="count-chip">0</span></button>
+        <button id="tab-coverage" class="tab-btn">Coverage</button>
+      </div>
+      <div id="inspector-body" class="inspector-body"></div>
+    </aside>
+  </main>
+
+  <footer class="timeline-dock" aria-label="Dual-band timeline">
+    <div class="timeline-band">
+      <div class="band-label">RECEIPT HISTORY <span id="receipt-count" class="band-count">0</span></div>
+      <div id="receipt-track" class="band-track"></div>
+    </div>
+    <div class="timeline-band">
+      <div class="band-label">SAMPLED OBSERVATIONS <span id="sample-count" class="band-count">0</span></div>
+      <div id="sample-track" class="band-track"></div>
+    </div>
+  </footer>
+
+  <script src="/assets/inspector.js"></script>
+  <script src="/assets/scene.js"></script>
+</body>
+</html>

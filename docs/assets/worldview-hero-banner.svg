@@ -1,0 +1,157 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 300" width="1200" height="300" role="img" aria-label="Worldview — Spatial Operational Atlas for AI Agent Fleets and Factory Pods">
+  <defs>
+    <linearGradient id="bg-grad" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#090d14"/>
+      <stop offset="55%" stop-color="#0d1421"/>
+      <stop offset="100%" stop-color="#0a111c"/>
+    </linearGradient>
+    <radialGradient id="core-glow" cx="50%" cy="50%" r="50%">
+      <stop offset="0%" stop-color="#38bdf8" stop-opacity="0.34"/>
+      <stop offset="55%" stop-color="#22d3ee" stop-opacity="0.09"/>
+      <stop offset="100%" stop-color="#090d14" stop-opacity="0"/>
+    </radialGradient>
+    <radialGradient id="amber-glow" cx="50%" cy="50%" r="50%">
+      <stop offset="0%" stop-color="#f59e0b" stop-opacity="0.22"/>
+      <stop offset="100%" stop-color="#090d14" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="arc-cyan" x1="0%" y1="0%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#38bdf8" stop-opacity="0.06"/>
+      <stop offset="50%" stop-color="#38bdf8" stop-opacity="0.32"/>
+      <stop offset="100%" stop-color="#a78bfa" stop-opacity="0.16"/>
+    </linearGradient>
+    <linearGradient id="crystal-lit" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#e0f2fe"/>
+      <stop offset="45%" stop-color="#38bdf8"/>
+      <stop offset="100%" stop-color="#0284c7"/>
+    </linearGradient>
+    <linearGradient id="crystal-dark" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#0284c7"/>
+      <stop offset="100%" stop-color="#0c2440"/>
+    </linearGradient>
+  </defs>
+
+  <!-- Outer rounded architectural canvas -->
+  <rect x="1" y="1" width="1198" height="298" rx="16" fill="url(#bg-grad)" stroke="#233046" stroke-width="1.5"/>
+
+  <!-- Subtle architectural blueprint grid -->
+  <g stroke="#5fa8d3" stroke-opacity="0.06" stroke-width="1">
+    <line x1="0" y1="60" x2="1200" y2="60"/>
+    <line x1="0" y1="120" x2="1200" y2="120"/>
+    <line x1="0" y1="180" x2="1200" y2="180"/>
+    <line x1="0" y1="240" x2="1200" y2="240"/>
+    <line x1="120" y1="0" x2="120" y2="300"/>
+    <line x1="240" y1="0" x2="240" y2="300"/>
+    <line x1="360" y1="0" x2="360" y2="300"/>
+    <line x1="480" y1="0" x2="480" y2="300"/>
+    <line x1="600" y1="0" x2="600" y2="300"/>
+    <line x1="720" y1="0" x2="720" y2="300"/>
+    <line x1="840" y1="0" x2="840" y2="300"/>
+    <line x1="960" y1="0" x2="960" y2="300"/>
+    <line x1="1080" y1="0" x2="1080" y2="300"/>
+  </g>
+
+  <!-- Corner coordinate brackets -->
+  <g stroke="#38bdf8" stroke-opacity="0.45" stroke-width="1.5" fill="none">
+    <path d="M 22 36 L 22 22 L 36 22"/>
+    <path d="M 1164 22 L 1178 22 L 1178 36"/>
+    <path d="M 22 264 L 22 278 L 36 278"/>
+    <path d="M 1164 278 L 1178 278 L 1178 264"/>
+  </g>
+
+  <!-- Ambient glowing halos -->
+  <circle cx="190" cy="150" r="145" fill="url(#core-glow)"/>
+  <circle cx="1040" cy="105" r="110" fill="url(#amber-glow)"/>
+
+  <!-- Sweeping 3D Bézier telemetry arcs framing the typography -->
+  <g fill="none">
+    <path d="M 190 150 Q 640 -22 1035 110" stroke="url(#arc-cyan)" stroke-width="1.4"/>
+    <path d="M 190 150 Q 620 296 1075 205" stroke="#4ade80" stroke-opacity="0.22" stroke-width="1.2"/>
+    <path d="M 190 150 Q 560 245 960 228" stroke="#f59e0b" stroke-opacity="0.18" stroke-width="1.1" stroke-dasharray="5 4"/>
+  </g>
+  <!-- Telemetry pulses on arcs (clear of typography) -->
+  <circle cx="845" cy="60" r="3" fill="#e0f2fe" opacity="0.9"/>
+  <circle cx="892" cy="233" r="2.6" fill="#4ade80" opacity="0.85"/>
+
+  <!-- Left Emblem: Worldview Spatial Reactor Core + Dual Orbital Rings -->
+  <g transform="translate(190, 150)">
+    <!-- Outer dashed constellation ring -->
+    <ellipse cx="0" cy="0" rx="108" ry="38" fill="none" stroke="#38bdf8" stroke-opacity="0.32" stroke-width="1.2" stroke-dasharray="4 4" transform="rotate(-18)"/>
+    <!-- Primary tilted orbital ring -->
+    <ellipse cx="0" cy="0" rx="88" ry="30" fill="none" stroke="#38bdf8" stroke-opacity="0.82" stroke-width="1.6" transform="rotate(22)"/>
+    <!-- Secondary counter-tilted gyroscope ring -->
+    <ellipse cx="0" cy="0" rx="74" ry="25" fill="none" stroke="#a5f3fc" stroke-opacity="0.58" stroke-width="1.3" transform="rotate(-28)"/>
+
+    <!-- Orbiting satellite nodes -->
+    <circle cx="76" cy="28" r="4.2" fill="#e0f2fe"/>
+    <circle cx="-68" cy="-24" r="3.6" fill="#4ade80"/>
+    <circle cx="52" cy="-35" r="3.4" fill="#f59e0b"/>
+    <circle cx="-58" cy="34" r="3.2" fill="#ef5350"/>
+
+    <!-- Faceted Hexagonal Crystal Core -->
+    <polygon points="0,-54 40,0 0,54 -40,0" fill="url(#crystal-lit)" stroke="#081321" stroke-width="1.5"/>
+    <polygon points="0,-54 0,0 -40,0" fill="#ffffff" fill-opacity="0.34"/>
+    <polygon points="0,54 40,0 0,0" fill="url(#crystal-dark)" fill-opacity="0.72"/>
+    <polygon points="0,-54 40,0 0,54 -40,0" fill="none" stroke="#e0f2fe" stroke-opacity="0.85" stroke-width="1.2"/>
+    <circle cx="0" cy="-4" r="6" fill="#ffffff" fill-opacity="0.92"/>
+  </g>
+
+  <!-- Right-side miniature semantic silhouettes (Fleet, Gyro, Hex Deck, Alert Diamond) -->
+  <g transform="translate(1035, 110)" opacity="0.9">
+    <!-- Dual-ring gyroscope -->
+    <ellipse cx="0" cy="0" rx="22" ry="8" fill="none" stroke="#f59e0b" stroke-width="1.2" transform="rotate(30)"/>
+    <ellipse cx="0" cy="0" rx="22" ry="8" fill="none" stroke="#fde68a" stroke-width="1.1" transform="rotate(-30)" opacity="0.8"/>
+    <circle cx="0" cy="0" r="8" fill="#f59e0b" stroke="#ffffff" stroke-width="1"/>
+  </g>
+  <g transform="translate(1075, 205)" opacity="0.88">
+    <!-- Beveled Hex Deck -->
+    <polygon points="0,-11 19,-3 19,8 0,16 -19,8 -19,-3" fill="#0f172a" stroke="#1e293b" stroke-width="1"/>
+    <polygon points="0,-16 19,-8 19,3 0,11 -19,3 -19,-8" fill="#4ade80" stroke="#e2e8f0" stroke-width="1"/>
+    <circle cx="0" cy="-2.5" r="3" fill="#ecfdf5"/>
+  </g>
+  <g transform="translate(960, 228)" opacity="0.85">
+    <!-- Alert Diamond -->
+    <ellipse cx="0" cy="0" rx="18" ry="7" fill="none" stroke="#ef5350" stroke-width="1.1" stroke-dasharray="3 2"/>
+    <polygon points="0,-14 10,0 0,14 -10,0" fill="#ef5350" stroke="#fecaca" stroke-width="1"/>
+  </g>
+  <g transform="translate(1118, 138)" opacity="0.82">
+    <!-- Multi-blade Server Rack -->
+    <rect x="-12" y="-18" width="24" height="36" rx="2" fill="#131c2e" stroke="#60a5fa" stroke-width="1.2"/>
+    <rect x="-8" y="-12" width="11" height="4" fill="#60a5fa" opacity="0.85"/>
+    <circle cx="7" cy="-10" r="1.6" fill="#4ade80"/>
+    <rect x="-8" y="-2" width="11" height="4" fill="#60a5fa" opacity="0.85"/>
+    <circle cx="7" cy="0" r="1.6" fill="#4ade80"/>
+    <rect x="-8" y="8" width="11" height="4" fill="#60a5fa" opacity="0.85"/>
+    <circle cx="7" cy="10" r="1.6" fill="#4ade80"/>
+  </g>
+
+  <!-- Main Typography Block -->
+  <g transform="translate(340, 88)">
+    <text x="0" y="0" fill="#38bdf8" font-family="ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace" font-size="12" font-weight="700" letter-spacing="3">
+      OPEN-SOURCE SPATIAL OPERATIONAL ATLAS // BY FUTR.WORK
+    </text>
+    <text x="0" y="64" fill="#f1f5f9" font-family="-apple-system, BlinkMacSystemFont, Inter, Segoe UI, Roboto, sans-serif" font-size="58" font-weight="800" letter-spacing="4">
+      WORLDVIEW
+    </text>
+    <text x="0" y="102" fill="#94a3b8" font-family="-apple-system, BlinkMacSystemFont, Inter, Segoe UI, Roboto, sans-serif" font-size="17" font-weight="400">
+      Map any dev stack, homelab, server fleet, or AI agent ecosystem in living 3D.
+    </text>
+
+    <!-- Feature Pills -->
+    <g transform="translate(0, 126)" font-family="ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace" font-size="11" font-weight="600">
+      <rect x="0" y="0" width="90" height="26" rx="6" fill="#131c2e" stroke="#38bdf8" stroke-opacity="0.5"/>
+      <text x="45" y="17" fill="#e0f2fe" text-anchor="middle">3D FLOOR</text>
+
+      <rect x="100" y="0" width="96" height="26" rx="6" fill="#131c2e" stroke="#a78bfa" stroke-opacity="0.5"/>
+      <text x="148" y="17" fill="#ede9fe" text-anchor="middle">3D COSMOS</text>
+
+      <rect x="206" y="0" width="96" height="26" rx="6" fill="#131c2e" stroke="#4ade80" stroke-opacity="0.5"/>
+      <text x="254" y="17" fill="#dcfce7" text-anchor="middle">READ-ONLY</text>
+
+      <rect x="312" y="0" width="118" height="26" rx="6" fill="#131c2e" stroke="#f59e0b" stroke-opacity="0.5"/>
+      <text x="371" y="17" fill="#fef3c7" text-anchor="middle">ZERO PYTHON DEPS</text>
+
+      <rect x="440" y="0" width="118" height="26" rx="6" fill="#131c2e" stroke="#60a5fa" stroke-opacity="0.5"/>
+      <text x="499" y="17" fill="#dbeafe" text-anchor="middle">CLI + API PARITY</text>
+    </g>
+  </g>
+</svg>

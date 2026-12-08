@@ -1,0 +1,91 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  secrets:
+    name: gitleaks (blocking)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: Install gitleaks
+        run: |
+          curl -sSfL https://github.com/gitleaks/gitleaks/releases/download/v8.28.0/gitleaks_8.28.0_linux_x64.tar.gz \
+            | tar -xz -C /usr/local/bin gitleaks
+      - name: Scan full git history
+        run: gitleaks git . --no-banner --redact --exit-code 1 -v
+
+  hygiene:
+    name: Public hygiene
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - name: Check repository files and git metadata
+        env:
+          PUBLIC_HYGIENE_DENYLIST: ${{ secrets.PUBLIC_HYGIENE_DENYLIST }}
+        run: python3 scripts/check_public_hygiene.py --check-git
+
+  test:
+    name: Python ${{ matrix.python-version }} + Viewer Syntax
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        python-version: ["3.11", "3.12", "3.13"]
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Set up Python ${{ matrix.python-version }}
+        uses: actions/setup-python@v5
+        with:
+          python-version: ${{ matrix.python-version }}
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+
+      - name: Lint with ruff
+        run: |
+          python3 -m pip install --upgrade pip
+          pip install ruff
+          ruff check .
+
+      - name: Run unit and integration test suite
+        run: python3 -m unittest discover -s tests -p "test_*.py" -v
+
+      - name: Smoke test --demo projection CLI
+        run: |
+          python3 -m worldview query --demo --state-dir /tmp/wv-ci-demo summary
+          python3 -m worldview query --demo --state-dir /tmp/wv-ci-demo failed-runs
+          python3 -m worldview query --demo --state-dir /tmp/wv-ci-demo coverage
+          python3 -m worldview query --demo --state-dir /tmp/wv-ci-demo timeline
+          python3 -m worldview query --demo --state-dir /tmp/wv-ci-demo search --q measurement
+          python3 -m worldview query --demo --state-dir /tmp/wv-ci-demo inspect factory-mesh:pod:measurement
+          python3 -m worldview query --demo --state-dir /tmp/wv-ci-demo neighborhood factory-mesh:pod:measurement --depth 2
+          python3 -m worldview scan-prompt --demo --state-dir /tmp/wv-ci-demo > /dev/null
+
+      - name: Validate viewer JavaScript syntax
+        run: |
+          node --check viewer/scene.js
+          node --check viewer/inspector.js
+
+      - name: Verify editable package install and CLI entrypoint
+        run: |
+          pip install -e .
+          worldview --help
