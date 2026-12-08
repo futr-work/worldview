@@ -128,6 +128,27 @@ class ContractTests(unittest.TestCase):
             with self.subTest(candidate=candidate), self.assertRaises(ValidationError):
                 assert_safe_text(candidate, field_name="test_field")
 
+    def test_rejects_webhooks_bot_tokens_hostnames_file_uris_and_padded_ipv4(self) -> None:
+        join = "".join
+        blocked_values = [
+            join(["https://hooks.", "slack.com/services/", "T0000000/B0000000/AbCdEfGhIjKl"]),
+            join(["https://discord.com/api/", "webhooks/", "123456789012345678/AbCdEfGhIjKlMn"]),
+            join(["S", "K", "0123456789abcdef0123456789abcdef"]),
+            join(["123456789", ":AA", "AbCdEfGhIjKlMnOpQrStUvWxYz012345"]),
+            join(["-----begin ", "rsa private key-----"]),
+            join(["nas.tail1234", ".ts", ".net"]),
+            join(["see box-01.tail1234", ".ts", ".net:8080"]),
+            join(["file://", "/Us", "ers/alice/notes"]),
+            join(["file://", "/ho", "me/alice/notes"]),
+            join(["x/Us", "ers/alice/code"]),
+            join(["mounted at backup/Vol", "umes/Archive"]),
+            "host 010.000.000.001",
+            "10.0.0.05",
+        ]
+        for candidate in blocked_values:
+            with self.subTest(candidate=candidate), self.assertRaises(ValidationError):
+                assert_safe_text(candidate, field_name="test_field")
+
     def test_allows_benign_versions_ids_times_and_loopback_ipv6(self) -> None:
         allowed_values = [
             "v1.2.3.4",
@@ -140,6 +161,13 @@ class ContractTests(unittest.TestCase):
             "http://[::1]:8840",
             "npm_modules cache",
             "hf_transfer enabled",
+            "127.000.000.001",
+            "routes/" + "home/index",
+            "~/code/worldview",
+            "epoch 1733616000",
+            "SKU-1234 restock",
+            "tailnet docs at tailscale.com",
+            "999.1.1.1 is not an address",
         ]
         for candidate in allowed_values:
             with self.subTest(candidate=candidate):

@@ -53,7 +53,7 @@ Every snapshot adheres to `schema_version = "worldview/v0.1"` and is validated b
 `assert_safe_text` and `sanitize_attrs` enforce strict boundaries at dataclass construction time:
 - Rejects control characters (`\x00`, `\n`, `\r`) and oversized strings (`MAX_STR_LEN = 256`, `MAX_ID_LEN = 200`, `MAX_LABEL_LEN = 128`).
 - Rejects raw host paths (`/Users/`, `/home/`, `/etc/`, `/var/`, `/private/`, `/Volumes/`, `/opt/`, `/root/`).
-- Rejects credential patterns (`sk-`, `sk_`, `gh[pousr]_`, `AKIA`, JWT `eyJ...`, PEM private keys, and `bearer|token|password|secret_key|api_key = ...`).
+- Rejects credential patterns (`sk-`, `sk_`, `gh[pousr]_`, `AKIA`, JWT `eyJ...`, PEM private keys, Slack/Discord webhooks, Twilio and Telegram bot tokens, and `bearer|token|password|secret_key|api_key = ...`), non-loopback dotted-quad IPv4 and IPv6 addresses, Tailscale `*.ts.net` hostnames, and `file://` URIs or host paths. Pattern matching is a backstop, not a guarantee: integer or hex IP encodings and free-form secrets without a known prefix are not detected.
 
 ---
 
@@ -115,6 +115,6 @@ In `viewer/scene.js`, 3D coordinates are derived deterministically from each nod
 | Runtime receipts & hub DB | `WORLDVIEW_RUNTIME_ROOT` | `~/.local/share/worldview` |
 | Worldview-owned state | `WORLDVIEW_STATE_DIR` | `~/.local/state/worldview` (`worldview-demo` in `--demo`) |
 | Factory Pods checkout | `WORLDVIEW_FACTORY_PODS_ROOT` | `~/factory-pods` |
-| Factory Hub checkout | `WORLDVIEW_FACTORY_HUB_ROOT` | `~/factory-hub` |
+| Factory Hub checkout (optional, not yet public) | `WORLDVIEW_FACTORY_HUB_ROOT` | `~/factory-hub` |
 | Governance hooks file | `WORLDVIEW_GATES_PATH` | `$WORLDVIEW_OPERATOR_ROOT/config/governance-gates.ts` |
 | Memory sidecar health URL | `WORLDVIEW_SIDECAR_URL` | `http://127.0.0.1:17890/health` |

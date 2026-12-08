@@ -8,12 +8,12 @@ Worldview is a **read-only local operational atlas** toward source systems. Its 
 
 1. **Loopback-Only HTTP/SSE Bridge**: `WorldviewBridge` binds strictly to `127.0.0.1` or `localhost` and validates `Host` and `Origin` headers on every request.
 2. **Per-Launch Session Authentication**: All `/api/v1/*` endpoints require either an `Authorization: Bearer <token>` header or an `HttpOnly; SameSite=Strict` session cookie (`wv_session`) exchanged via `POST /auth/session`.
-3. **Zero Token Leakage**: Session tokens are never embedded in URLs, HTML, JavaScript, CSS, or access logs (`log_message` is silenced).
+3. **Zero Token Leakage**: Session tokens are never embedded in URLs, HTML, JavaScript, CSS, or access logs (`log_message` is silenced). `worldview serve` prints the token only when stdout is an interactive terminal; under `launchd` or any redirected output it prints the path of the `0600` `bridge-session.json` instead, so daemon log files never contain it.
 4. **Read-Only API**: `PUT`, `PATCH`, `DELETE`, and any `POST` other than `POST /auth/session` return `405 read_only_api`.
 5. **Content Security Policy**: Responses include `Content-Security-Policy: default-src 'self'; script-src 'self'; style-src 'self'; connect-src 'self'; img-src 'self' data:; object-src 'none'; frame-ancestors 'none'`, `X-Content-Type-Options: nosniff`, `X-Frame-Options: DENY`, and `Cache-Control: no-store`.
 6. **DOM & Payload Sanitization**:
    - `worldview/model.py` (`assert_safe_text`, `sanitize_attrs`) enforces the contract boundary across all adapters and LLM-authored `system-scan.json` overlays, rejecting:
-     - Secret-shaped tokens and headers (`sk-`, `sk_`, `rk_live_`/`pk_live_`, `whsec_`, Slack `xox[baprs]-`, Google `AIza...`, GitHub `gh*_`/`github_pat_`, AWS `AKIA`/`ASIA`, JWTs, `Bearer`/`Basic` auth headers, inline `token`/`password`/`secret`/`api_key` assignments, credentialed database/HTTP URIs, and PEM private keys).
+     - Secret-shaped tokens and headers (`sk-`, `sk_`, `rk_live_`/`pk_live_`, `whsec_`, Slack `xox[baprs]-`, Google `AIza...`, GitHub `gh*_`/`github_pat_`, AWS `AKIA`/`ASIA`, JWTs, `Bearer`/`Basic` auth headers, inline `token`/`password`/`secret`/`api_key` assignments, credentialed database/HTTP URIs, Slack/Discord webhook URLs, Twilio API keys, Telegram bot tokens, and PEM private keys in any letter case).
      - Non-loopback raw IPv4 addresses (only `127.0.0.1` and `0.0.0.0` are permitted).
      - Raw host paths (Unix `/Users/...`, `/home/...`, `/etc/...`, `/var/...`, `/private/...`, `/Volumes/...`, `/opt/...`, `/root/...`; Windows drive paths like `C:\Users\...`; and sensitive dotpaths like `~/.ssh/...`, `~/.aws/...`, `~/.gnupg/...`, `~/.kube/...`).
      - Control characters and oversized values.

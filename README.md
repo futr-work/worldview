@@ -77,7 +77,7 @@ python3 -m worldview serve --demo
 ```
 
 1. Open `http://127.0.0.1:8840` in your browser (supports `?mode=floor`, `?mode=cosmos`, `?mode=2d`, and `?links=all|focus|off`).
-2. Paste the per-launch session token printed in your terminal into the unlock prompt.
+2. Paste the per-launch session token printed in your terminal into the unlock prompt. (When `serve` runs without a terminal, for example under `worldview daemon install`, the token is not printed; read it from `~/.local/state/worldview/bridge-session.json`, mode `0600`.)
 3. Press **`V`** to switch views, **`K`** to open the interactive Key & Legend, **`L`** to toggle connection lines, and **`Esc`** (or click empty space) to deselect.
 
 Or query the exact same projection headlessly from any terminal or AI agent:
@@ -174,7 +174,7 @@ Worldview also serves as the native visual frontend for [futr-work/factory-pods]
 | [`measurement`](https://github.com/futr-work/factory-pods/tree/main/pods/measurement) | `measurement-pod` | `measurement` | `ms_register_resource`, `ms_define_metric`, `ms_record_observations`, `ms_query_series`, `ms_check_coverage`, `ms_annotate_work`, `search`, `execute` + 5 core (13) | `measurement-pod-db`, Code Mode (`CODE_LOADER`), Worldview projection cursor |
 | [`accounts`](https://github.com/futr-work/factory-pods/tree/main/pods/accounts) | `accounts-pod` | `accounts` | `acc_who_owns`, `acc_query_matrix`, `acc_overlaps_and_gaps`, `acc_upsert_binding`, `acc_switch_vault`, `acc_ingest_discovery`, `acc_oauth_start`, `acc_oauth_status`, `search`, `execute` + 5 core (15) | `accounts-pod-db`, Code Mode (`CODE_LOADER`), zero-secret ownership graph |
 
-See [Factory Pods Integration](docs/factory-pods-integration.md) for pointing Worldview at your local `factory-pods` and `factory-hub` checkouts.
+See [Factory Pods Integration](docs/factory-pods-integration.md) for pointing Worldview at your local `factory-pods` checkout. A `factory-hub` checkout is optional and not yet published; without it the hub node simply stays out of live mode.
 
 ---
 
@@ -236,8 +236,8 @@ Every view in the browser uses the exact same projection available over the CLI 
 ## Read-Only & Security Guarantees
 
 - **Read-only source boundary**: Never modifies source repositories, configs, SQLite databases (opened `?mode=ro`), or Factory Pods. `PUT`, `PATCH`, `DELETE`, and non-auth `POST` return `405 read_only_api`. Worldview only writes its own `0600` state files under `~/.local/state/worldview/` (and user-level macOS `launchd` plists only if you explicitly run `worldview daemon install`).
-- **Contract-boundary sanitization**: `worldview/model.py` rejects secret tokens (OpenAI/Anthropic, Stripe, Slack, Google, GitHub, AWS, JWT, PEM, `Bearer`/`Basic`, inline `password=`/`token=`), credentialed database/HTTP URIs, non-loopback raw IPv4 addresses, Unix/Windows host paths, and sensitive dotpaths (`~/.ssh/`, `~/.aws/`) across all adapters and LLM-written `system-scan.json` overlays.
-- **Loopback + session auth**: Binds strictly to `127.0.0.1` / `localhost`, validates `Host` and `Origin`, exchanges the per-launch token for an `HttpOnly; SameSite=Strict` cookie via `POST /auth/session`, and never leaks tokens in URLs or logs.
+- **Contract-boundary sanitization**: `worldview/model.py` rejects secret tokens (OpenAI/Anthropic, Stripe, Slack, Google, GitHub, AWS, JWT, PEM, `Bearer`/`Basic`, inline `password=`/`token=`), Slack/Discord webhook URLs, Twilio and Telegram bot tokens, credentialed database/HTTP URIs, non-loopback raw IPv4 (dotted-quad, including zero-padded octets) and IPv6 addresses, Tailscale `*.ts.net` hostnames, `file://` URIs, Unix/Windows host paths, and sensitive dotpaths (`~/.ssh/`, `~/.aws/`) across all adapters and LLM-written `system-scan.json` overlays.
+- **Loopback + session auth**: Binds strictly to `127.0.0.1` / `localhost`, validates `Host` and `Origin`, exchanges the per-launch token for an `HttpOnly; SameSite=Strict` cookie via `POST /auth/session`, and never puts tokens in URLs, access logs, or daemon log files (the token is printed only to an interactive terminal; otherwise it lives in the `0600` `bridge-session.json`).
 - **Explicit epistemic truth**: Every item carries `provenance` (`observed`, `derived`, `configured`, `unknown`) and `evidence` handles with locators and SHA-256 digests. Missing metrics stay `unavailable` (`null`), never coerced to `0`.
 - **Automated public-hygiene gate**: CI runs `gitleaks` and `scripts/check_public_hygiene.py --check-git` (with optional private terms injected via CI secrets) on every push and PR.
 

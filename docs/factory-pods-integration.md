@@ -25,7 +25,7 @@ In `--demo` mode, each pod's qualified ID uses its template directory slug (`fac
 
 When running without `--demo`, `collect_factory_pods()` reads local files strictly read-only from:
 - `--factory-pods-root` (or `WORLDVIEW_FACTORY_PODS_ROOT`, default `~/factory-pods`)
-- `--factory-hub-root` (or `WORLDVIEW_FACTORY_HUB_ROOT`, default `~/factory-hub`)
+- `--factory-hub-root` (or `WORLDVIEW_FACTORY_HUB_ROOT`, default `~/factory-hub`). Optional: `factory-hub` is not yet a public repository. If the directory is missing, Worldview skips the hub node and its `admits_repository` conduits.
 
 ```bash
 python3 -m worldview serve \

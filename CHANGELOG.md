@@ -4,6 +4,20 @@ All notable changes to **Worldview** are documented in this file.
 
 The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [Unreleased]
+
+### Fixed
+- **Rescan no longer erases agent-authored maps**: `worldview scan --write-overlay`, the viewer's **Run Live Local Rescan** button, and the daily `daemon install` job now replace only scanner-owned entries (loopback services, active-branch workflows, and their conduits) and carry forward every agent-written space, entity, conduit, and gap in `system-scan.json`.
+- **Session token kept out of daemon logs**: `worldview serve` prints the token only to an interactive terminal; under `launchd` or redirected output it points to the `0600` `bridge-session.json` instead.
+
+### Security
+- Sanitizer now also rejects Slack/Discord webhook URLs, Twilio API keys, Telegram bot tokens, lowercase PEM headers, Tailscale `*.ts.net` hostnames, `file://` URIs, `/Users/` and `/Volumes/` paths without a leading separator, and zero-padded dotted-quad IPv4 (`010.0.0.1`).
+- CI verifies the gitleaks download against its published SHA-256 and pins `ruff`.
+
+### Changed
+- Port `8787` is labelled **Wrangler / Local Dev** (`system-scan:ops_resource:wrangler-dev`) instead of Factory Pod Dev.
+- Docs mark `factory-hub` as optional and not yet public, and document IPv6 rejection.
+
 ## [0.1.0] - 2026-12-08
 
 ### Added

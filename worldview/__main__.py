@@ -38,6 +38,13 @@ def _add_source_args(parser: argparse.ArgumentParser) -> None:
     parser.add_argument("--no-sidecar", action="store_true", help="Skip memory sidecar /health polling")
 
 
+def _token_banner(token: str, session_file: Path, *, interactive: bool) -> str:
+    """Show the session token on a terminal only; never write it into captured logs."""
+    if interactive:
+        return f"Session token (paste into browser prompt or use Bearer auth): {token}"
+    return f"Session token not printed (stdout is not a terminal); read it from {session_file} (mode 0600)."
+
+
 def _load_live_client(state_dir: Path, url: str | None, token: str | None) -> HttpWorldviewClient:
     if url and token:
         return HttpWorldviewClient(url, token)
@@ -80,7 +87,7 @@ def _cmd_serve(args: argparse.Namespace) -> int:
     summary = build_summary(snap) if snap else {}
     mode_label = " (demo)" if args.demo else ""
     print(f"Worldview Atlas{mode_label} serving at {bridge.base_url}", flush=True)
-    print(f"Session token (paste into browser prompt or use Bearer auth): {bridge.token}", flush=True)
+    print(_token_banner(bridge.token, bridge._session_file, interactive=sys.stdout.isatty()), flush=True)
     print(
         f"Loaded rev {summary.get('revision', 0)}: "
         f"{summary.get('counts', {}).get('spaces', 0)} spaces, "

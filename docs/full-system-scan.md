@@ -16,7 +16,7 @@ python3 -m worldview scan --write-overlay
 
 What `worldview/scanner.py` inspects:
 - **Loopback TCP listeners** (`lsof -nP -iTCP -sTCP:LISTEN`) filtered strictly to three known local ports:
-  - `8787` → `system-scan:ops_resource:factory-pod-dev`
+  - `8787` → `system-scan:ops_resource:wrangler-dev` (Wrangler or any local dev server on its default port)
   - `8840` → `system-scan:ops_resource:worldview-atlas`
   - `17890` → `system-scan:memory_surface:memory-sidecar-port`
 - **Active git branches** in workspaces marked `status: "active"` in `$WORLDVIEW_OPERATOR_ROOT/config/workspaces.json`: reads `.git/HEAD` directly (never runs `git` mutations) and surfaces non-`main`/`master` branches as `system-scan:workflow:branch-<slug>` with `active_branch_of` conduits.
@@ -24,6 +24,8 @@ What `worldview/scanner.py` inspects:
 With `--write-overlay`, it writes atomically (mode `0600`) to:
 - `$WORLDVIEW_STATE_DIR/system-scan.json`
 - `$WORLDVIEW_STATE_DIR/daily/YYYY-MM-DD.json` (retaining the latest 30 daily snapshots)
+
+A rescan only replaces the entries the scanner itself owns (loopback services, active-branch workflows and their conduits). Your custom Key, and every space, entity, conduit and gap an agent wrote into `system-scan.json`, are carried forward unchanged, so the viewer's Rescan button and the daily `daemon install` job never erase an agent-authored map.
 
 In the browser UI, clicking **Full System Scan → Run Live Local Rescan** calls `GET /api/v1/snapshot?refresh=1`, which triggers `run_full_system_scan(..., write_overlay=True)` and refreshes the snapshot when not in `--demo` mode.
 

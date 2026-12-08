@@ -50,19 +50,36 @@ _SECRET_PATTERNS = (
         r"(?i)\b(?:bearer|token|password|passwd|pwd|secret|secret_key|api_key|access_token|private_key|client_secret)\s*[:=]\s*\S+"
     ),
     re.compile(r"(?i)\b[a-z][a-z0-9+.-]*://[^\s/@]*:[^\s/@]+@[^\s/]+"),
-    re.compile(r"-----BEGIN [A-Z0-9 ]*PRIVATE KEY-----"),
+    re.compile(r"(?i)-----BEGIN [A-Z0-9 ]*PRIVATE KEY-----"),
+    re.compile(r"(?i)\bhooks\.slack\.com/(?:services|workflows|triggers)/[A-Za-z0-9/_-]{8,}"),
+    re.compile(r"(?i)\bdiscord(?:app)?\.com/api/webhooks/\d+/[A-Za-z0-9_-]{8,}"),
+    re.compile(r"\bSK[0-9a-fA-F]{32}\b"),
+    re.compile(r"\b\d{8,10}:AA[A-Za-z0-9_-]{30,}"),
 )
-_ABS_PATH_RE = re.compile(r"(?:^|[\s'\"(=,:])/(?:Users|home|etc|var|private|Volumes|opt|root)(?:/|$)")
+_ABS_PATH_RE = re.compile(
+    r"(?:(?:^|[\s'\"(=,:/])/(?:Users|home|etc|var|private|Volumes|opt|root)|/(?:Users|Volumes))(?:/|$)"
+)
+_FILE_URI_RE = re.compile(r"(?i)\bfile:/")
+_PRIVATE_HOSTNAME_RE = re.compile(r"(?i)\b[a-z0-9-]+(?:\.[a-z0-9-]+)*\.ts\.net\b")
 _WIN_PATH_RE = re.compile(
     r"(?i)(?:^|[\s'\"(=,:])[A-Z]:(?:\\|/(?:Users|Windows|ProgramData|Program Files|Documents and Settings)(?:/|$))"
 )
 _SENSITIVE_DOTPATH_RE = re.compile(
     r"(?:^|[\s'\"(=,:])~/\.(?:ssh|aws|gnupg|kube|netrc|npmrc|pypirc|docker|env|git-credentials)(?:/|\b)"
 )
-_IPV4_RE = re.compile(r"(?<![0-9A-Za-z.])(?:(?:25[0-5]|2[0-4]\d|1?\d?\d)\.){3}(?:25[0-5]|2[0-4]\d|1?\d?\d)(?![0-9.])")
+# Octets allow leading zeros (010.0.0.1) and are range-checked in _contains_raw_ipv4.
+_IPV4_RE = re.compile(r"(?<![0-9A-Za-z.])(\d{1,3})\.(\d{1,3})\.(\d{1,3})\.(\d{1,3})(?![0-9.])")
 _ALLOWED_IPV4 = frozenset({"127.0.0.1", "0.0.0.0"})
 # Loose candidate scan; ipaddress.IPv6Address decides, so IDs, timestamps, and `std::fs` never match.
 _IPV6_CANDIDATE_RE = re.compile(r"(?<![0-9A-Za-z:.])[0-9A-Fa-f]{0,4}(?::[0-9A-Fa-f]{0,4}){2,7}(?![0-9A-Za-z:])")
+
+
+def _contains_raw_ipv4(value: str) -> bool:
+    for match in _IPV4_RE.finditer(value):
+        octets = [int(part) for part in match.groups()]
+        if all(o <= 255 for o in octets) and ".".join(map(str, octets)) not in _ALLOWED_IPV4:
+            return True
+    return False
 
 
 def _contains_public_ipv6(value: str) -> bool:
@@ -116,13 +133,12 @@ def assert_safe_text(value: str, *, field_name: str, max_len: int = MAX_STR_LEN,
     for pat in _SECRET_PATTERNS:
         if pat.search(value):
             raise ValidationError(f"{field_name} contains secret-shaped content")
-    for ip_match in _IPV4_RE.finditer(value):
-        if ip_match.group(0) not in _ALLOWED_IPV4:
-            raise ValidationError(f"{field_name} contains disallowed raw IP address")
-    if _contains_public_ipv6(value):
+    if _contains_raw_ipv4(value) or _contains_public_ipv6(value):
         raise ValidationError(f"{field_name} contains disallowed raw IP address")
-    if not allow_path and (
-        _ABS_PATH_RE.search(value) or _WIN_PATH_RE.search(value) or _SENSITIVE_DOTPATH_RE.search(value)
+    if _PRIVATE_HOSTNAME_RE.search(value):
+        raise ValidationError(f"{field_name} contains private network hostname")
+    if not allow_path and any(
+        pat.search(value) for pat in (_FILE_URI_RE, _ABS_PATH_RE, _WIN_PATH_RE, _SENSITIVE_DOTPATH_RE)
     ):
         raise ValidationError(f"{field_name} contains disallowed host filesystem path")
     return value

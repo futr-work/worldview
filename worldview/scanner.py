@@ -17,12 +17,19 @@ from worldview.model import utc_now_iso
 
 # Allowlisted known local loopback ports -> safe service identity
 _KNOWN_LOCAL_SERVICES: dict[int, tuple[str, str, str]] = {
-    8787: ("factory-pod-dev", "Factory Pod Dev (:8787)", "ops_resource"),
+    8787: ("wrangler-dev", "Wrangler / Local Dev (:8787)", "ops_resource"),
     8840: ("worldview-atlas", "Worldview Spatial Atlas (:8840)", "ops_resource"),
     17890: ("memory-sidecar-port", "Memory Sidecar (:17890)", "memory_surface"),
 }
 
 _PORT_RE = re.compile(r":(\d+)\s+\(LISTEN\)")
+
+# Entries this scanner owns and regenerates on every run. Everything else in an
+# existing system-scan.json (agent-authored spaces, entities, conduits, gaps)
+# is carried forward untouched so a rescan never erases an onboarding map.
+_SCANNER_ENTITY_LAYERS = frozenset({"live-loopback-service", "active-git-branch"})
+_SCANNER_CONDUIT_PREFIXES = ("system-scan:runs_on:", "system-scan:branch_of:")
+_SCANNER_GAP_PREFIXES = ("workspaces git scan skipped:",)
 
 
 def _detect_listening_ports() -> set[int]:
@@ -203,15 +210,15 @@ def run_full_system_scan(
             }
         )
 
-    existing_legend: list[dict[str, Any]] = []
-    overlay_path = state_dir / "system-scan.json"
-    if overlay_path.exists():
-        try:
-            prev = json.loads(overlay_path.read_text(encoding="utf-8"))
-            if isinstance(prev, dict) and prev.get("legend"):
-                existing_legend = sanitize_custom_legend_entries(prev.get("legend"))
-        except (OSError, UnicodeDecodeError, json.JSONDecodeError):
-            existing_legend = []
+    prev = _read_previous_overlay(state_dir / "system-scan.json")
+    existing_legend = sanitize_custom_legend_entries(prev.get("legend")) if prev.get("legend") else []
+    kept_spaces = _dict_items(prev.get("spaces"))
+    kept_entities = [e for e in _dict_items(prev.get("entities")) if not _is_scanner_entity(e)]
+    kept_conduits = [c for c in _dict_items(prev.get("conduits")) if not _is_scanner_conduit(c)]
+    kept_gaps = [
+        g for g in (prev.get("gaps") if isinstance(prev.get("gaps"), list) else [])
+        if isinstance(g, str) and not g.startswith(_SCANNER_GAP_PREFIXES)
+    ]
 
     payload: dict[str, Any] = {
         "schema_version": SCHEMA_VERSION,
@@ -224,10 +231,10 @@ def run_full_system_scan(
             "non_main_branches": len(non_main_branches),
         },
         "legend": existing_legend,
-        "spaces": [],
-        "entities": entities,
-        "conduits": conduits,
-        "gaps": gaps,
+        "spaces": kept_spaces,
+        "entities": kept_entities + entities,
+        "conduits": kept_conduits + conduits,
+        "gaps": kept_gaps + gaps,
     }
 
     if write_overlay:
@@ -240,6 +247,30 @@ def run_full_system_scan(
             old.unlink(missing_ok=True)
 
     return payload
+
+
+def _read_previous_overlay(path: Path) -> dict[str, Any]:
+    if not path.exists():
+        return {}
+    try:
+        prev = json.loads(path.read_text(encoding="utf-8"))
+    except (OSError, UnicodeDecodeError, json.JSONDecodeError):
+        return {}
+    return prev if isinstance(prev, dict) else {}
+
+
+def _dict_items(value: Any) -> list[dict[str, Any]]:
+    return [item for item in value if isinstance(item, dict)] if isinstance(value, list) else []
+
+
+def _is_scanner_entity(entity: dict[str, Any]) -> bool:
+    attrs = entity.get("attrs")
+    return isinstance(attrs, dict) and attrs.get("layer") in _SCANNER_ENTITY_LAYERS
+
+
+def _is_scanner_conduit(conduit: dict[str, Any]) -> bool:
+    cid = conduit.get("id")
+    return isinstance(cid, str) and cid.startswith(_SCANNER_CONDUIT_PREFIXES)
 
 
 def _atomic_write_json(target_dir: Path, filename: str, payload: dict[str, Any]) -> Path:
